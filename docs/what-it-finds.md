@@ -69,4 +69,4 @@ The app had the name Claude Cleaner before. It also shows, restores and deletes 
 
 A restore cannot bring back macOS permissions and Keychain items. The assistants ask for them again when they need them.
 
-The app never deletes a backup by itself. In Settings, you can choose a time after which it deletes old backups.
+The app keeps all backups until you delete them. If you want, choose a time in Settings after which the app deletes old backups.
