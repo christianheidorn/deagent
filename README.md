@@ -126,8 +126,6 @@ The second command shows the real interface at <http://127.0.0.1:4173> with a fa
 | [Changelog](CHANGELOG.md) | What changed |
 | [Security](SECURITY.md) · [Support](SUPPORT.md) · [Code of conduct](CODE_OF_CONDUCT.md) | How we work together |
 
-The code of the website is in [deagent-website](https://github.com/christianheidorn/deagent-website).
-
 ## License
 
 [MIT](LICENSE) © 2026 Christian Heidorn
