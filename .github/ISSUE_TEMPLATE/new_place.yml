@@ -1,0 +1,33 @@
+name: A place that the scan does not find
+description: An assistant keeps access in a place that DeAgent does not show
+labels: [new place]
+body:
+  - type: dropdown
+    id: assistant
+    attributes:
+      label: Assistant
+      options: [Claude app, Claude Code, ChatGPT app, Codex, Other]
+    validations: { required: true }
+  - type: input
+    id: place
+    attributes:
+      label: Place
+      description: The file and the setting, or the macOS permission. Use ~ for your home folder.
+      placeholder: "~/.claude/settings.json, permissions.allow"
+    validations: { required: true }
+  - type: textarea
+    id: meaning
+    attributes:
+      label: What can the assistant do with it?
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: The address of the official documentation, if there is one
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: A short example with invented values. Do not include real keys.
+      render: text

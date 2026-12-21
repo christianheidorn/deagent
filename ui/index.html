@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>DeAgent</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="splash">
+      <svg class="splash-scene" viewBox="0 0 1000 420" aria-hidden="true">
+        <defs>
+          <linearGradient id="track" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="420">
+            <stop offset="0" stop-color="#23281e" />
+            <stop offset="0.55" stop-color="#151811" />
+          </linearGradient>
+          <radialGradient id="knob" cx="0.4" cy="0.22" r="0.9">
+            <stop offset="0" stop-color="#e0ff86" />
+            <stop offset="0.45" stop-color="#c6f24e" />
+            <stop offset="1" stop-color="#a5d42c" />
+          </radialGradient>
+          <radialGradient id="glow">
+            <stop offset="0.2" stop-color="#c6f24e" stop-opacity="0.3" />
+            <stop offset="0.55" stop-color="#c6f24e" stop-opacity="0.07" />
+            <stop offset="1" stop-color="#c6f24e" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="scan-light">
+            <stop offset="0" stop-color="#c6f24e" stop-opacity="0" />
+            <stop offset="0.5" stop-color="#c6f24e" stop-opacity="0.13" />
+            <stop offset="1" stop-color="#c6f24e" stop-opacity="0" />
+          </linearGradient>
+          <clipPath id="inside"><rect width="1000" height="420" rx="210" /></clipPath>
+        </defs>
+        <circle class="slide" cx="210" cy="210" r="600" fill="url(#glow)" />
+        <rect width="1000" height="420" rx="210" fill="url(#track)" />
+        <g clip-path="url(#inside)">
+          <g id="splash-dots"></g>
+          <g class="slide">
+            <rect x="210" width="1400" height="420" fill="url(#track)" />
+            <circle cx="210" cy="210" r="330" fill="url(#glow)" />
+          </g>
+          <rect class="scan-light" x="180" width="260" height="420" fill="url(#scan-light)" />
+          <circle class="slide" cx="210" cy="210" r="170" fill="url(#knob)" />
+        </g>
+        <rect x="0.75" y="0.75" width="998.5" height="418.5" rx="209" fill="none" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1.5" />
+      </svg>
+      <div class="splash-text">
+        <svg class="splash-mark" viewBox="0 0 96 56" aria-hidden="true">
+          <rect x="4" y="4" width="88" height="48" rx="24" fill="none" stroke="#c6f24e" stroke-width="7" />
+          <circle class="slide" cx="28" cy="28" r="14" fill="#c6f24e" />
+        </svg>
+        <p class="splash-name">DeAgent</p>
+        <p class="splash-line"><span>See it.</span><span>Take it back.</span></p>
+      </div>
+      <p class="splash-step" role="status"><span class="scan-step">Looking for AI assistants</span></p>
+      <div class="drag" data-tauri-drag-region></div>
+    </div>
+    <div id="sidebar">
+      <div class="drag" data-tauri-drag-region></div>
+      <fieldset class="switch" id="switch" hidden></fieldset>
+      <label class="search" id="search"></label>
+      <nav id="nav" aria-label="Sections"></nav>
+      <div class="foot">
+        <button id="brand" type="button"></button>
+        <button id="gear" type="button" aria-label="Settings" title="Settings (⌘,)"></button>
+      </div>
+    </div>
+    <div id="page">
+      <header id="toolbar" data-tauri-drag-region></header>
+      <main id="main" tabindex="-1"></main>
+    </div>
+    <dialog id="sheet"></dialog>
+    <div id="tip" role="tooltip" hidden></div>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

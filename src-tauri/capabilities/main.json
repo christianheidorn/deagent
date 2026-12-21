@@ -1,0 +1,27 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "The commands that the window can use",
+  "windows": ["main"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize",
+    "allow-scan",
+    "allow-reset",
+    "allow-running",
+    "allow-backups",
+    "allow-restore",
+    "allow-delete-backup",
+    "allow-show-in-finder",
+    "allow-open-link",
+    "allow-open-full-disk-access",
+    "allow-open-page",
+    "allow-about",
+    "allow-settings",
+    "allow-save-settings",
+    "allow-backups-size",
+    "allow-show-backups"
+  ]
+}

@@ -1,0 +1,24 @@
+[package]
+name = "cleaner-core"
+description = "Finds and resets the access that AI assistants have on a Mac"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+ignore = "0.4"
+plist = "1"
+rusqlite = { version = "0.44", features = ["bundled"] }
+time = { version = "0.3", features = ["formatting", "macros"] }
+toml_edit = { version = "0.25", default-features = false, features = ["parse", "display"] }
+base64 = "0.23"
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,0 +1,36 @@
+name: Problem
+description: Something does not work, or a text is not correct
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Remove your keys, your user name and the names of your projects from the text and the pictures.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happens?
+      description: What do you do, what do you see, and what do you expect?
+    validations: { required: true }
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where?
+      options: [Scan, Reset, Restore or backups, Programs, Settings, Appearance or text, Build, Other]
+    validations: { required: true }
+  - type: dropdown
+    id: assistant
+    attributes:
+      label: Assistant
+      options: [Claude, ChatGPT or Codex, Both, Not important]
+    validations: { required: true }
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      placeholder: DeAgent 0.1.0, macOS 15.6, Claude Code 2.1
+    validations: { required: true }
+  - type: input
+    id: access
+    attributes:
+      label: Full Disk Access for DeAgent
+      placeholder: On or off (see Settings)

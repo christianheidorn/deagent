@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/christianheidorn/deagent/security/advisories/new
+    about: Do not use a public issue. Send a private report.

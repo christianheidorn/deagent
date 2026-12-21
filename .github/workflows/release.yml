@@ -1,0 +1,72 @@
+# A tag such as v0.1.0 makes a draft release. A start by hand only builds the app.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Build, sign and save as draft
+    runs-on: macos-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+
+      - name: The tag must have the version of the app
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[] | select(.name == "deagent").version')
+          test "$GITHUB_REF_NAME" = "v$version"
+
+      - run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+
+      # Without the secrets, the app has only a local signature.
+      - name: Prepare the signature
+        env:
+          CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          KEY: ${{ secrets.APPLE_API_KEY }}
+          KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          if [ -z "$CERTIFICATE" ]; then echo "::warning::No certificate. macOS blocks a download of this app."; exit 0; fi
+          printf '%s' "$KEY_P8" > "$RUNNER_TEMP/key.p8"
+          {
+            echo "APPLE_CERTIFICATE=$CERTIFICATE"
+            echo "APPLE_CERTIFICATE_PASSWORD=$PASSWORD"
+            echo "APPLE_SIGNING_IDENTITY=$IDENTITY"
+            echo "APPLE_API_ISSUER=$ISSUER"
+            echo "APPLE_API_KEY=$KEY"
+            echo "APPLE_API_KEY_PATH=$RUNNER_TEMP/key.p8"
+          } >> "$GITHUB_ENV"
+
+      - run: npx --yes @tauri-apps/cli@2 build --target universal-apple-darwin -- --locked
+
+      - name: Pack
+        run: |
+          mkdir out
+          ditto -c -k --keepParent target/universal-apple-darwin/release/bundle/macos/DeAgent.app "out/DeAgent-${GITHUB_REF_NAME//\//-}-macos-universal.zip"
+          cd out && shasum -a 256 *.zip > SHA256SUMS
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: DeAgent, path: out }
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: github.ref_type == 'tag'
+        with: { subject-path: out/*.zip }
+
+      - name: Make the draft
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --draft --generate-notes --title "DeAgent $GITHUB_REF_NAME"

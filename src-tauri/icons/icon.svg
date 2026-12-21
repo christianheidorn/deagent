@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b3124"/>
+      <stop offset="1" stop-color="#0d0f0c"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="392" cy="512" r="430">
+      <stop offset="0" stop-color="#c6f24e" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#c6f24e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lime" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9fb74"/>
+      <stop offset="1" stop-color="#b5e236"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#night)"/>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#glow)"/>
+  <!-- A switch that is off -->
+  <rect x="222" y="342" width="580" height="340" rx="170" fill="#0d0f0c" fill-opacity="0.55" stroke="#c6f24e" stroke-width="46"/>
+  <circle cx="392" cy="512" r="98" fill="url(#lime)"/>
+</svg>

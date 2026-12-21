@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = ["crates/cleaner-core", "src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+license = "MIT"
+# The About page shows these three. Write the full https:// addresses. With an
+# empty homepage, the page has no button for it.
+authors = ["Christian Heidorn"]
+repository = "https://github.com/christianheidorn/deagent"
+homepage = ""
+publish = false
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+# preserve_order and arbitrary_precision keep the user's JSON files unchanged
+# except for the entries that a reset removes.
+serde_json = { version = "1", features = ["preserve_order", "arbitrary_precision"] }
+
+[profile.release]
+strip = true
+lto = "thin"
