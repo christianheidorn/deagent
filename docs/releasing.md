@@ -13,6 +13,21 @@ The [release workflow](../.github/workflows/release.yml) then builds one app for
 
 Start the workflow by hand (Actions → Release → Run workflow) to test the build without a release.
 
+## The download link
+
+The ZIP file always has the name `DeAgent-macos.zip`. This link always gives the file of the newest published release:
+
+```text
+https://github.com/christianheidorn/deagent/releases/latest/download/DeAgent-macos.zip
+```
+
+The website uses this link. Do not change the name of the file. A draft and a pre-release do not count as the newest release.
+
+After the first public release:
+
+1. In the README of this repository, replace "There is no finished download yet" with the download link.
+2. In the website, set `released` to `true` in `site.config.mjs`. Its tests then show the texts that still need a change.
+
 ## Signature and notarization
 
 Without a Developer ID from Apple, macOS blocks a downloaded app. The user must then permit it in System Settings → Privacy & Security. With these secrets in the repository settings, the workflow signs the app and sends it to Apple for notarization:
@@ -30,5 +45,5 @@ Nobody has tested this part yet, because the project has no certificate.
 ## Check a download
 
 ```bash
-gh attestation verify DeAgent-v0.1.0-macos-universal.zip --repo christianheidorn/deagent
+gh attestation verify DeAgent-macos.zip --repo christianheidorn/deagent
 ```

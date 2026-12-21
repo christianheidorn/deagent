@@ -52,10 +52,12 @@ jobs:
 
       - run: npx --yes @tauri-apps/cli@2 build --target universal-apple-darwin -- --locked
 
+      # Keep the name DeAgent-macos.zip. The website links to
+      # releases/latest/download/DeAgent-macos.zip, which always gives the newest version.
       - name: Pack
         run: |
           mkdir out
-          ditto -c -k --keepParent target/universal-apple-darwin/release/bundle/macos/DeAgent.app "out/DeAgent-${GITHUB_REF_NAME//\//-}-macos-universal.zip"
+          ditto -c -k --keepParent target/universal-apple-darwin/release/bundle/macos/DeAgent.app out/DeAgent-macos.zip
           cd out && shasum -a 256 *.zip > SHA256SUMS
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
