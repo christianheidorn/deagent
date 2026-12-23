@@ -3,10 +3,10 @@
 
 import { h, icon, items, plural, tile } from "./dom.js";
 import { openNow } from "./sheet.js";
-import { AREAS, RISK, canPreset, nameOf, rank, say, sharedNote } from "./words.js";
+import { AREAS, RISK, canPreset, isYours, nameOf, rank, say, sharedNote } from "./words.js";
 
 /** Makes the questions, with the recommended answer for each one. */
-export function makeCheck(report) {
+export function makeCheck(report, advanced) {
   const steps = Object.keys(AREAS)
     .map((area) => {
       const mine = report.findings.filter((f) => f.kind === "grant" && f.area === area).sort((a, b) => rank(RISK, b.risk) - rank(RISK, a.risk));
@@ -22,7 +22,8 @@ export function makeCheck(report) {
         chosen: new Set(risky),
       };
     })
-    .filter((s) => s.auto.length || s.yours.length)
+    // The simple mode asks only about the areas with a risky item that the app can reset.
+    .filter((s) => (advanced ? s.auto.length || s.yours.length : s.risky.length))
     .sort((a, b) => (b.high > 0) - (a.high > 0));
   return { steps, at: 0 };
 }
@@ -90,7 +91,7 @@ function question(app, step) {
     total > 0 &&
     h(
       "details.card.choose",
-      { open: wide.matches },
+      { open: app.advanced && wide.matches },
       h("summary", null, h("strong", null, total === 1 ? "The item" : `The ${items(total)}`), h("span.quiet", null, "Selected items lose their access"), icon("chevron")),
       h(
         "ul",
@@ -132,7 +133,8 @@ function question(app, step) {
           answers.map((a) => h("label.choice", null, a.input, h("span", null, h("strong", null, a.name), a.tip && h("span.tag", null, "Recommended"), h("span.choice-text", null, a.text)))),
         ),
       own,
-      step.yours.length > 0 &&
+      app.advanced &&
+        step.yours.length > 0 &&
         h(
           "div.yours",
           null,
@@ -154,7 +156,7 @@ function question(app, step) {
     ),
     list,
   );
-  if (!list) body.classList.add("single");
+  if (!list || !app.advanced) body.classList.add("single");
   update();
   const last = check.at === check.steps.length - 1;
   return frame(app, body, [
@@ -168,7 +170,7 @@ function summary(app) {
   const ids = check.steps.flatMap((s) => [...s.chosen]);
   const found = report.findings.filter((f) => ids.includes(f.id));
   const lost = found.filter((f) => !f.reset.undo).length;
-  const yours = check.steps.reduce((n, s) => n + s.yours.length, 0);
+  const yours = app.advanced ? check.steps.reduce((n, s) => n + s.yours.length, 0) : report.findings.filter(isYours).length;
   const open = h("p.warning", { hidden: true });
   if (ids.length) {
     call("running").then((running) => {
@@ -206,9 +208,9 @@ function summary(app) {
         null,
         lost > 0 && h("li", null, icon("undo"), say(`The backup cannot bring back ${items(lost)} (macOS permissions and Keychain items). {ai} asks for them again.`)),
         sharedNote(found) && h("li", null, icon("programs"), sharedNote(found)),
-        yours > 0 && h("li", null, icon("hand"), `${plural(yours, "item needs", "items need")} you. The app cannot change ${yours === 1 ? "it" : "them"}.`),
+        yours > 0 && h("li", null, icon("hand"), `${plural(yours, "other item needs", "other items need")} you. The app shows the steps after the reset.`),
       ),
     ),
   );
-  return frame(app, body, ids.length ? h("button.danger.large.next", { type: "button", onclick: () => perform(ids) }, `Reset ${items(ids.length)}`) : h("button.main.large.next", { type: "button", onclick: () => go("home") }, "Done"));
+  return frame(app, body, ids.length ? h("button.main.large.next", { type: "button", onclick: () => perform(ids) }, `Reset ${items(ids.length)}`) : h("button.main.large.next", { type: "button", onclick: () => go("home") }, "Done"));
 }

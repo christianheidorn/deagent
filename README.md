@@ -15,7 +15,7 @@ See what Claude, ChatGPT and Codex can access on your Mac, and reset it.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/images/home-light.webp">
-  <img src="docs/images/home-dark.webp" width="860" alt="The Home page of DeAgent. It says that 43 things need your attention, and a map shows them as red, orange and gray dots around the word AI.">
+  <img src="docs/images/home-dark.webp" width="860" alt="The Home page of DeAgent. It says that AI has 35 risky permissions. Below it, seven lines show what AI can do, for example use your files or run commands.">
 </picture>
 
 </div>
@@ -26,8 +26,8 @@ DeAgent does one job. It scans your Mac, shows this access on one page in simple
 
 - **Everything in one place.** Nine areas: Mac permissions, files and folders, commands, connections, automatic jobs, add-ons, browsers and editors, sign-ins and keys, and history.
 - **Clear words.** Each item has a risk, a reach, and one sentence that tells you what it means.
-- **A check for everyone.** One simple question for each area, and one button at the end.
-- **Control for experts.** Reset one item, one group, one area, or start with a clean slate.
+- **Simple for everyone.** The app shows only the risky permissions. Reset them in one step, or go through them one by one.
+- **Everything for experts.** The advanced mode shows each item, a map and a search. Reset one item, one group, one area, or start with a clean slate.
 - **A way back.** Each reset makes a backup first.
 - **Private.** The app uses no network. It never shows the values of your keys.
 
@@ -62,15 +62,23 @@ Open System Settings → Privacy & Security → Full Disk Access, add DeAgent, a
 
 ## Use
 
+DeAgent starts in a simple mode with three pages. **Advanced mode**, the switch at the bottom of the sidebar, shows all pages. The app remembers your choice.
+
 | Page | What it is for |
 | --- | --- |
-| **Home** | One answer: how many things need your attention, and where they are |
+| **Home** | One answer: how many risky permissions AI has, what it can do with them, and what only you can change |
 | **Check** | One simple question for each area, with three answers: reset the risky ones, reset all, or keep all |
+| **Backups** | The way back after a reset |
+| **Settings** (⌘,) | Light, dark or system appearance, the scan, and the time to keep backups |
+
+These pages are only in the advanced mode:
+
+| Page | What it is for |
+| --- | --- |
 | **Map** | How far the assistants can reach. A dot far from the center can reach more of the Mac |
 | **The nine areas** | All items of the area, with the risk, the reach and the effect of a reset |
 | **All items** | Search (⌘F) and filters |
-| **Limits, Backups, Programs** | The rules that protect the Mac, the way back, and the installed programs |
-| **Settings** (⌘,) | Light, dark or system appearance, the scan, and the time to keep backups |
+| **Limits, Programs** | The rules that protect the Mac, and the installed programs |
 
 The switch at the top of the sidebar shows all assistants or only one.
 
@@ -84,11 +92,11 @@ The switch at the top of the sidebar shows all assistants or only one.
 <table>
   <tr>
     <td><img src="docs/images/check-dark.webp" alt="The Check asks: Can AI see and control this Mac? Three answers are below the question."></td>
-    <td><img src="docs/images/map-dark.webp" alt="The Map shows the nine areas around the word AI."></td>
+    <td><img src="docs/images/advanced-dark.webp" alt="The Home page in the advanced mode. The sidebar shows all pages, and the page shows all numbers."></td>
   </tr>
   <tr>
+    <td><img src="docs/images/map-dark.webp" alt="The Map shows the nine areas around the word AI."></td>
     <td><img src="docs/images/commands-dark.webp" alt="The page Commands shows a list of commands that run without a question."></td>
-    <td><img src="docs/images/settings-dark.webp" alt="The Settings page with the choice of light, dark or system appearance."></td>
   </tr>
 </table>
 

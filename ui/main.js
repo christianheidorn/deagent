@@ -7,7 +7,7 @@ import { openReset, perform } from "./sheet.js";
 import { settingsPage } from "./settings.js";
 import { splash } from "./splash.js";
 import { useAppearance } from "./theme.js";
-import { ACCESS, APP, APPS, AREAS, REACH, REACH_NAME, RISK, RISK_NAME, aboutPrograms, appName, canPreset, nameOf, programRank, rank, say, speakOf } from "./words.js";
+import { ACCESS, APP, APPS, AREAS, LINES, REACH, REACH_NAME, RISK, RISK_NAME, aboutPrograms, appName, canPreset, isYours, nameOf, programRank, rank, say, speakOf } from "./words.js";
 
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
@@ -16,9 +16,11 @@ const $ = (id) => document.getElementById(id);
 const FIRST_ROWS = 8;
 /** On a wide window, a panel beside the list shows the details. The styles use the same width. */
 const wide = matchMedia("(min-width: 1400px)");
-const CLEAR = { focus: null, selected: null, search: "", risk: null, mode: null, type: null };
+const CLEAR = { focus: null, selected: null, search: "", risk: null, mode: null, type: null, line: null };
 /** `only`: the assistant that the pages show, or null for all. `checks`: the answers for each choice. */
-const state = { about: null, settings: null, full: null, report: null, only: null, checks: {}, view: "home", scanning: false, step: "", error: null, ...CLEAR };
+/** The simple mode has these pages. A link to another page turns the advanced mode on. */
+const SIMPLE = ["home", "check", "backups", "about", "settings"];
+const state = { advanced: false, about: null, settings: null, full: null, report: null, only: null, checks: {}, view: "home", scanning: false, step: "", error: null, ...CLEAR };
 
 const grants = () => state.report.findings.filter((f) => f.kind === "grant");
 const programs = () => state.report.findings.filter((f) => f.area === "programs");
@@ -73,13 +75,17 @@ async function scan() {
   }
   state.scanning = false;
   draw();
+  const { after } = state;
+  state.after = null;
+  after?.();
 }
+
+const reportOf = (only) => ({ ...state.full, only, findings: only ? state.full.findings.filter((f) => f.apps.includes(only)) : state.full.findings });
 
 /** Makes the report for the pages, with the items of the selected assistant. */
 function filter() {
-  const { full, only } = state;
-  state.report = { ...full, only, findings: only ? full.findings.filter((f) => f.apps.includes(only)) : full.findings };
-  speakOf(only ? [only] : full.apps);
+  state.report = reportOf(state.only);
+  speakOf(state.only ? [state.only] : state.full.apps);
 }
 
 /** Shows one assistant, or all with null. */
@@ -102,7 +108,55 @@ listen("scan-step", (e) => {
   document.querySelectorAll(".scan-step").forEach((el) => (el.textContent = state.step));
 });
 
+/** Changes between the simple and the advanced mode. The page stays, if both modes have it. */
+function setMode(advanced) {
+  if (state.advanced === advanced) return;
+  state.advanced = advanced;
+  change({ advanced });
+  $("advanced").checked = advanced;
+  document.body.classList.toggle("advanced", advanced);
+  // The check has more questions in the advanced mode. The answers stay.
+  for (const only of [null, ...Object.keys(APPS)]) {
+    const old = state.checks[only];
+    if (!old) continue;
+    const now = makeCheck(reportOf(only), advanced);
+    for (const s of now.steps) s.chosen = old.steps.find((o) => o.area === s.area)?.chosen ?? s.chosen;
+    const summary = old.steps.length > 0 && old.at === old.steps.length;
+    now.at = summary ? now.steps.length : Math.max(0, now.steps.findIndex((s) => s.area === old.steps[old.at]?.area));
+    state.checks[only] = now;
+  }
+}
+
+function drawMode() {
+  const box = h("input.toggle", {
+    id: "advanced",
+    type: "checkbox",
+    role: "switch",
+    checked: state.advanced,
+    onchange: () => {
+      setMode(box.checked);
+      go(!box.checked && !SIMPLE.includes(state.view) ? "home" : state.view);
+      $("nav").classList.add("grow");
+    },
+  });
+  $("mode").replaceChildren(h("span", null, h("strong", null, "Advanced mode"), h("span", null, "Shows everything")), box);
+  document.body.classList.toggle("advanced", state.advanced);
+}
+
+/** Shows the items that need the user. */
+function showYours() {
+  if (state.advanced) return go("all", { risk: "high" });
+  // After a reset, the new scan comes first.
+  if (state.scanning) return void (state.after = showYours);
+  go("home");
+  const line = document.querySelector('[data-line="yours"]');
+  if (!line) return;
+  line.open = true;
+  line.scrollIntoView({ block: "center", behavior: "smooth" });
+}
+
 function go(view, options = {}) {
+  if (!SIMPLE.includes(view)) setMode(true);
   Object.assign(state, { view }, CLEAR, options);
   if (!state.search) searchBox.value = "";
   tip(null);
@@ -129,6 +183,7 @@ document.addEventListener("keydown", (e) => {
   if (!e.metaKey || !["f", ","].includes(e.key) || $("sheet").open) return;
   e.preventDefault();
   if (e.key === ",") return go("settings");
+  if (!state.advanced) return;
   searchBox.focus();
   searchBox.select();
 });
@@ -161,17 +216,24 @@ function drawSidebar() {
       high > 0 && h("span.nav-high", { title: `${high} high risk`, "aria-label": `${high} high risk` }, String(high)),
     );
   };
+  $("search").hidden = !state.advanced;
+  $("nav").classList.remove("grow");
+  // The first three stay in their place in both modes.
   $("nav").replaceChildren(
     item("home", "Home"),
     item("check", "Check"),
-    item("map", "Map"),
-    h("h2", null, say("What {ai} can use")),
-    ...Object.entries(AREAS).map(([area, { name }]) => item(area, name)),
-    item("all", "All items"),
-    h("h2", null, "Safety"),
-    item("limits", "Limits"),
     item("backups", "Backups", "undo"),
-    item("programs", "Programs"),
+    ...(state.advanced
+      ? [
+          h("h2", null, say("What {ai} can use")),
+          ...Object.entries(AREAS).map(([area, { name }]) => item(area, name)),
+          h("h2", null, "The full picture"),
+          item("all", "All items"),
+          item("map", "Map"),
+          item("limits", "Limits"),
+          item("programs", "Programs"),
+        ]
+      : []),
   );
   for (const [id, view] of [["brand", "about"], ["gear", "settings"]]) {
     if (state.view === view) $(id).setAttribute("aria-current", "page");
@@ -192,7 +254,7 @@ const NAMES = { home: "Home", check: "Check", map: "Map", all: "All items", prog
 function drawToolbar() {
   $("toolbar").replaceChildren(
     h("p.toolbar-title", { "data-tauri-drag-region": true }, NAMES[state.view] ?? AREAS[state.view].name),
-    h("span.quiet", null, state.report && !state.scanning && `Last scan: ${new Date(state.report.scanned_at).toLocaleTimeString("en-GB", { timeStyle: "short" })}`),
+    h("span.quiet", null, state.advanced && state.report && !state.scanning && `Last scan: ${new Date(state.report.scanned_at).toLocaleTimeString("en-GB", { timeStyle: "short" })}`),
     h("button.plain", { type: "button", disabled: state.scanning, onclick: scan }, icon("refresh"), "Scan again"),
   );
 }
@@ -223,7 +285,7 @@ function draw() {
 }
 
 /** What the pages can use. */
-const app = () => ({ report: state.report, check: state.checks[state.only], wide, go, show, call, tip, label, reset, move, perform: start });
+const app = () => ({ advanced: state.advanced, showYours, report: state.report, check: state.checks[state.only], wide, go, show, call, tip, label, reset, move, perform: start });
 
 const pageHead = (iconName, tone, title, about, ...actions) => h("header.page-head", null, tile(iconName, tone), h("div", null, h("h1", null, title), h("p", null, about)), h("div.page-actions", null, actions));
 
@@ -240,8 +302,18 @@ async function change(values, again = false) {
 /* ---------- Check ---------- */
 
 function check() {
-  if ((state.checks[state.only] ??= makeCheck(state.report)).steps.length) return checkPage(app());
-  return [message(tile("done", "good"), h("h1", null, "There is nothing to check"), h("p", null, "The scan found no access."))];
+  if ((state.checks[state.only] ??= makeCheck(state.report, state.advanced)).steps.length) return checkPage(app());
+  const more = grants().length > 0;
+  const yours = grants().filter(isYours).length;
+  return [
+    message(
+      yours ? tile("hand") : tile("done", "good"),
+      h("h1", null, more ? "There is nothing risky to reset" : "There is nothing to check"),
+      h("p", null, yours ? `${plural(yours, "risky permission needs", "risky permissions need")} you. The app shows you the steps.` : more ? "In the advanced mode, the check also asks about the other items." : "The scan found no access."),
+      yours > 0 && h("button.main.large", { type: "button", onclick: showYours }, "Show the steps"),
+      more && h("button.plain.large", { type: "button", onclick: () => (setMode(true), go("check")) }, "Check the other items"),
+    ),
+  ];
 }
 
 function move(at) {
@@ -330,9 +402,11 @@ function limits() {
 
 function allItems() {
   const chips = h("div.chips", { role: "group", "aria-label": "Filter" });
+  const line = () => LINES.find((l) => l.id === state.line);
   const find = () => {
     const words = state.search.toLowerCase().split(/\s+/).filter(Boolean);
     return grants().filter((f) => {
+      if (state.line && !line().areas.includes(f.area)) return false;
       if (state.risk && f.risk !== state.risk) return false;
       if (state.mode && f.reset.mode !== state.mode) return false;
       if (state.type && !f.access.includes(state.type)) return false;
@@ -343,9 +417,10 @@ function allItems() {
   const chip = (name, on, change, title) => h("button", { type: "button", "aria-pressed": String(on), title, onclick: () => (Object.assign(state, change), state.refresh()) }, name);
   const drawChips = () =>
     chips.replaceChildren(
-      chip("All", !state.risk && !state.mode && !state.type, { risk: null, mode: null, type: null }),
+      chip("All", !state.risk && !state.mode && !state.type && !state.line, { risk: null, mode: null, type: null, line: null }),
       ...[...RISK].reverse().map((r) => chip(h(`span.risk.${r}`, null, RISK_NAME[r]), state.risk === r, { risk: state.risk === r ? null : r })),
       chip("Only you can change", state.mode === "manual", { mode: state.mode === "manual" ? null : "manual" }),
+      ...(state.line ? [chip(`${line().name} ×`, true, { line: null }, "Remove this filter")] : []),
       ...(state.type ? [chip(`${ACCESS[state.type][0]} ×`, true, { type: null }, "Remove this filter")] : []),
     );
   drawChips();
@@ -556,7 +631,8 @@ const resetOptions = (only) => ({
   run: (ids) => invoke("reset", { ids }),
   finish: scan,
   showBackups: () => go("backups"),
-  showManual: () => go("all", { mode: "manual" }),
+  showManual: () => (state.advanced ? go("all", { mode: "manual" }) : showYours()),
+  advanced: state.advanced,
 });
 
 async function reset(only) {
@@ -571,6 +647,8 @@ document.addEventListener("scroll", () => tip(null), true);
 document.title = APP;
 [state.about, state.settings] = await Promise.all([call("about"), call("settings")]);
 useAppearance(state.settings.appearance);
+state.advanced = state.settings.advanced;
 if (state.settings.first_view !== "all") state.only = state.settings.first_view;
 drawBrand();
+drawMode();
 splash(scan(), state.settings.start_animation);

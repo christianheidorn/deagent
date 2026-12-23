@@ -37,6 +37,9 @@ pub struct Settings {
     pub start_animation: bool,
     #[serde(deserialize_with = "or_standard")]
     pub first_view: FirstView,
+    /// Shows all pages. Without it, the window shows only the most important things.
+    #[serde(deserialize_with = "or_standard")]
+    pub advanced: bool,
     /// Looks for projects also on external disks.
     #[serde(deserialize_with = "or_standard")]
     pub external_disks: bool,
@@ -51,6 +54,7 @@ impl Default for Settings {
             appearance: Appearance::System,
             start_animation: true,
             first_view: FirstView::All,
+            advanced: false,
             external_disks: false,
             keep_backups_days: None,
         }
@@ -105,6 +109,7 @@ mod tests {
             appearance: Appearance::Dark,
             keep_backups_days: Some(90),
             external_disks: true,
+            advanced: true,
             ..Settings::default()
         };
         save(&env, &mine).unwrap();
@@ -115,7 +120,7 @@ mod tests {
     fn a_bad_value_changes_only_itself() {
         let read = |text: &str| serde_json::from_str::<Settings>(text).unwrap();
         let s = read(
-            r#"{"appearance":"pink","start_animation":"no","first_view":"chatgpt","keep_backups_days":1,"new":true}"#,
+            r#"{"appearance":"pink","start_animation":"no","first_view":"chatgpt","advanced":"yes","keep_backups_days":1,"new":true}"#,
         );
         assert_eq!(s, Settings { first_view: FirstView::ChatGpt, ..Settings::default() });
         assert_eq!(read(r#"{"keep_backups_days":-30}"#).keep_backups_days, None);

@@ -54,6 +54,12 @@ A restore goes from the last step to the first. If no program changed a file aft
 
 [`capabilities/main.json`](../src-tauri/capabilities/main.json) lists all commands that the page can use. The content security policy in [`tauri.conf.json`](../src-tauri/tauri.conf.json) permits no network, no inline code and no inline styles.
 
+## The two modes
+
+The simple mode and the advanced mode use the same report and the same reset. The simple mode shows fewer pages and only the items with a high risk. A link to another page turns the advanced mode on. The list of the pages is `SIMPLE` in [`main.js`](../ui/main.js), and the six lines on Home are `LINES` in [`words.js`](../ui/words.js).
+
+An item with a high risk is in one of two groups: the app can reset it (`isRisky`), or it needs the user (`isYours`). A line never says "nothing is risky" when an item in it needs the user.
+
 ## Settings of the app
 
 They are in `~/Library/Application Support/DeAgent/settings.json`. The app uses the standard value for each setting that is missing or not correct.

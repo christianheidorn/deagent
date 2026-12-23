@@ -101,12 +101,14 @@ function layout(groups, open) {
 }
 
 /** The large map has names. The small one, on the home page, has no names and no open part. */
-export function accessMap(findings, { open, tip, small = false }) {
+export function accessMap(findings, { open, tip, small = false, still = false }) {
   const gap = small ? 0 : OPEN;
   const dots = layout(dotsOf(findings), gap);
   const parts = [];
   const hide = () => tip(null);
   const button = (label, action, content) => {
+    // In the simple mode the map is only a picture.
+    if (still) return null;
     const show = content && ((e) => tip(e.currentTarget, content()));
     return {
       tabindex: 0,
@@ -166,7 +168,7 @@ export function accessMap(findings, { open, tip, small = false }) {
   const edge = RINGS[4] + 4;
   return s(
     small ? "svg.map.small" : "svg.map",
-    { viewBox: small ? `${CX - edge} ${CY - edge} ${edge * 2} ${edge * 2}` : `0 0 ${WIDTH} ${HEIGHT}`, role: "group", "aria-label": "Access map" },
+    { viewBox: small ? `${CX - edge} ${CY - edge} ${edge * 2} ${edge * 2}` : `0 0 ${WIDTH} ${HEIGHT}`, role: still ? "presentation" : "group", "aria-label": still ? null : "Access map", "aria-hidden": still ? "true" : null },
     parts,
     RINGS.slice(1).map((r) => (small ? s("circle.ring", { cx: CX, cy: CY, r }) : s("path.ring", { d: arc(r, OPEN / 2 + GAP, 360 - OPEN / 2 - GAP) }))),
     !small && REACH.map((reach, i) => s("text.scale", { x: CX, y: CY - (RINGS[i] + RINGS[i + 1]) / 2 + 4, "text-anchor": "middle" }, REACH_NAME[reach])),

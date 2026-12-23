@@ -11,7 +11,8 @@ The first public version.
 ### Added
 
 - A scan that finds the access of Claude, Claude Code, ChatGPT and Codex in nine areas: Mac permissions, files and folders, commands, connections, automatic jobs, add-ons, browsers and editors, sign-ins and keys, and history.
-- Home, with one answer: how many things need your attention.
+- Home, with one answer: how many risky permissions the assistants have.
+- A simple mode with three pages, and an advanced mode that shows everything.
 - Check, with one simple question for each area.
 - Map, which shows how far the assistants can reach.
 - Three sizes of reset (only the risky items, all permissions, clean slate) and a reset of single items.

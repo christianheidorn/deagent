@@ -1,57 +1,166 @@
-// The home page: one clear answer, one main action, then the details.
+// The home page: one clear answer, one main action, then the details. The simple
+// mode shows six lines. The advanced mode shows all numbers and areas.
 
 import { h, icon, items, plural, riskBar, tile } from "./dom.js";
 import { accessMap } from "./map.js";
-import { ACCESS, APP, APPS, AREAS, REACH, REACH_NAME, RISK, coders, mainApps, programRank, rank, say } from "./words.js";
+import { ACCESS, APP, APPS, AREAS, LINES, REACH, REACH_NAME, RISK, both, coders, isRisky, isYours, mainApps, nameOf, programRank, rank, say } from "./words.js";
 
 export function homePage(app) {
   const { report } = app;
   const list = report.findings.filter((f) => f.kind === "grant");
+  if (!app.advanced) return [h("div.home.simple", null, hero(app, list), gaps(app), lines(app, list))];
   return [h("div.home", null, hero(app, list), assistants(app, list), gaps(app), areas(app, list), abilities(app, list), net(app))];
 }
 
 function hero(app, list) {
-  const high = list.filter((f) => f.risk === "high");
-  const tone = high.length ? "high" : "good";
+  const { report, advanced } = app;
+  const risky = list.filter(isRisky).length;
+  const yours = list.filter(isYours).length;
   // Without Full Disk Access, the scan does not see everything. Then the good news is only for now.
-  const sure = app.report.full_disk_access;
-  const status = high.length ? "Needs attention" : !sure ? "Good so far" : list.length ? "Looks good" : "Clean";
-  const title = high.length
-    ? `${plural(high.length, "thing needs", "things need")} your attention`
-    : list.length
-      ? `Nothing ${sure ? "here" : "that the scan can see"} is high risk`
-      : sure
-        ? say("{ai} has no access on this Mac")
-        : "No access found so far";
-  const yours = high.length > 0 && high.every((f) => f.reset.mode !== "auto");
-  const one = app.report.only;
-  const found = `The scan found ${items(list.length)}${one ? ` for ${APPS[one].title}` : ""}`;
-  const text = yours
-    ? "Only you can change what is left. The check shows you the steps."
-    : high.length
-      ? `${found}.${high.length * 2 < list.length ? " Most of them are normal." : ""} The check goes through the important ones with you, one simple question at a time.`
+  const sure = report.full_disk_access;
+  const status = risky || yours ? "Needs attention" : !sure ? "Good so far" : list.length ? "Looks good" : "Clean";
+  const title = risky
+    ? say(`{ai} has ${plural(risky, "risky permission")}`)
+    : yours
+      ? `${plural(yours, "risky permission needs", "risky permissions need")} you`
       : list.length
-        ? `${found}. You can look at each one, or start again with a clean slate.`
-        : `The scan found no permissions, settings or data of ${one ? APPS[one].title : "Claude, ChatGPT or Codex"}.`;
+        ? `Nothing ${sure ? "here" : "that the scan can see"} is risky`
+        : sure
+          ? say("{ai} has no access on this Mac")
+          : "No access found so far";
+  const names = both((report.only ? [report.only] : report.apps).map((a) => APPS[a].name));
+  const found = `The scan found ${items(list.length)}.`;
+  const text = risky
+    ? advanced
+      ? `${found} ${risky + yours === 1 ? "1 is" : `${risky + yours} are`} high risk.${yours ? ` The app can reset ${risky} of them, and ${yours} ${yours === 1 ? "needs" : "need"} you.` : ""}`
+      : `With them, ${names} can do a lot on this Mac without a question. Reset them, and you decide again.`
+    : yours
+      ? "The app cannot decide this for you, but it shows you the steps."
+      : list.length
+        ? "You can look at each item, or start again with a clean slate."
+        : `The scan found no permissions, settings or data of ${report.only ? names : "Claude, ChatGPT or Codex"}.`;
+  const button = (kind, name, onclick) => h(`button.${kind}.large`, { type: "button", onclick }, name);
   return h(
     "section.hero",
     null,
     h(
       "div.hero-text",
       null,
-      h(`p.status.${tone}`, null, icon(high.length ? "alert" : "check"), status),
+      h(`p.status.${risky || yours ? "high" : "good"}`, null, icon(risky || yours ? "alert" : "check"), status),
       h("h1", null, title),
       h("p.hero-about", null, text),
       list.length > 0 &&
         h(
           "div.hero-actions",
           null,
-          h("button.main.large", { type: "button", onclick: () => app.go("check") }, "Start the check"),
-          h("button.night.large", { type: "button", onclick: () => app.reset(null), disabled: !list.some((f) => f.reset.mode === "auto") }, one ? `Reset ${APPS[one].name}…` : "Reset access…"),
+          risky > 0 && button("main", "Reset them…", () => app.reset(null)),
+          risky > 0 && button("night", "Go one by one", () => app.go("check")),
+          !risky && yours > 0 && button("main", "Show the steps", () => app.showYours()),
+          !risky && list.some((f) => f.reset.mode === "auto") && button("night", "Reset more…", () => app.reset(null)),
         ),
-      list.length > 0 && risks(app, list),
+      advanced && list.length > 0 && risks(app, list),
     ),
-    h("div.hero-map", null, accessMap(list, { small: true, tip: app.tip, open: (area, group) => app.go(area, { focus: group ?? null }) })),
+    h("div.hero-map", null, accessMap(list, { small: true, still: !advanced, tip: app.tip, open: (area, group) => app.go(area, { focus: group ?? null }) })),
+  );
+}
+
+const SHORT = 4;
+
+/** The simple mode: six lines. A line opens in its place and shows only the risky items. */
+function lines(app, list) {
+  if (!list.length) return null;
+  const yours = list.filter(isYours);
+  const rows = LINES.map((l) => {
+    const mine = list.filter((f) => l.areas.includes(f.area));
+    const risky = mine.filter(isRisky);
+    const main = l.areas.find((a) => risky.some((f) => f.area === a)) ?? l.areas.find((a) => mine.some((f) => f.area === a)) ?? l.areas[0];
+    // A line with more than one area opens the page with all items.
+    const more = () => (new Set(mine.map((f) => f.area)).size > 1 ? app.go("all", { line: l.id }) : app.go(main));
+    return { ...l, mine, risky, main, more };
+  }).sort((a, b) => (b.risky.length > 0) - (a.risky.length > 0) || (b.mine.length > 0) - (a.mine.length > 0));
+  return h(
+    "section.areas",
+    null,
+    h("h2", null, say("What {ai} can do")),
+    h("ul.card.lines", null, rows.map((l) => line(app, l)), yours.length > 0 && yoursLine(app, yours)),
+  );
+}
+
+/** A line that makes its content when the user opens it. Only one line is open. */
+function opener({ id, icon: name, tone, title, text, side }, content) {
+  const el = h("details", { name: "line", "data-line": id }, h("summary", null, tile(name, tone), h("span.link-text", null, h("strong", null, title), h("span", null, text)), side, icon("chevron")));
+  el.addEventListener("toggle", () => el.open && el.children.length === 1 && el.append(content()));
+  return h("li", null, el);
+}
+
+function line(app, { id, icon: name, name: title, mine, risky, main, more: open }) {
+  const yours = mine.filter(isYours).length;
+  if (!mine.length) return h("li", null, h("div.line-none", null, tile(name), h("span.link-text", null, h("strong", null, title), h("span", null, say("{ai} has nothing here"))), h("span.ok", null, icon("done"))));
+  return opener(
+    {
+      id,
+      icon: name,
+      title,
+      text: risky.length ? AREAS[main].risky : `${items(mine.length)}, ${yours ? `${yours} risky` : "nothing is risky"}`,
+      side: risky.length ? h("span.risk.high", null, `${risky.length} risky`) : yours ? h("span.quiet", null, `${yours} ${yours === 1 ? "needs" : "need"} you`) : h("span.ok", { title: "Nothing is risky" }, icon("done")),
+    },
+    () => {
+      const list = h("ul.line-items", null, risky.slice(0, SHORT).map((f) => item(app, f)));
+      const more = risky.length > SHORT + 1 && h("button.quiet-button", { type: "button", onclick: () => (list.append(...risky.slice(SHORT).map((f) => item(app, f))), more.remove()) }, `Show ${risky.length - SHORT} more`);
+      if (risky.length === SHORT + 1) list.append(item(app, risky[SHORT]));
+      return h(
+        "div.line-more",
+        null,
+        risky.length > 0 && list,
+        h(
+          "div.row-actions",
+          null,
+          risky.length > 0 && h("button.plain", { type: "button", onclick: () => app.reset(risky.map((f) => f.id)) }, risky.length === 1 ? "Reset this…" : `Reset only these ${risky.length}…`),
+          !risky.length && yours > 0 && h("button.plain", { type: "button", onclick: () => app.showYours() }, "Show the steps"),
+          more,
+          h("span.space"),
+          h("button.quiet-button", { type: "button", onclick: open }, `All ${items(mine.length)} in the advanced mode`),
+        ),
+      );
+    },
+  );
+}
+
+function item(app, f) {
+  const { text, code } = nameOf(f);
+  return h("li", null, h("span.link-text", null, h(code ? "code" : "strong", null, text), h("span", null, f.summary)), app.label(f));
+}
+
+/** The button for an item that needs the user. */
+function step(app, f) {
+  const button = (name, onclick) => h("button.plain", { type: "button", onclick }, name);
+  if (f.reset.mode === "auto") return button("Reset this…", () => app.reset([f.id]));
+  if (f.reset.link) return button(f.reset.link.label, () => app.call("open_link", { id: f.id }));
+  return f.source && button("Show in Finder", () => app.call("show_in_finder", { id: f.id }));
+}
+
+/** The items that need the user, each one with its steps. */
+function yoursLine(app, yours) {
+  return opener(
+    { id: "yours", icon: "hand", title: "What needs you", text: "The app shows you the steps", side: h("span.risk.high", null, `${yours.length} risky`) },
+    () =>
+      h(
+        "div.line-more",
+        null,
+        h(
+          "ul.line-items",
+          null,
+          yours.map((f) =>
+            h(
+              "li",
+              null,
+              h("span.link-text", null, h("strong", null, nameOf(f).text), h("span", null, f.reset.effect)),
+              app.label(f),
+              step(app, f),
+            ),
+          ),
+        ),
+      ),
   );
 }
 

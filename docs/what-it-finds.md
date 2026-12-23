@@ -38,7 +38,7 @@ Some places of the ChatGPT app have no official description. For these, the app 
 | All permissions | Permissions, trusted folders, approvals and servers |
 | Clean slate | Also add-ons, jobs, sign-ins and history |
 
-You can also choose each item yourself. You can reset one item, one group or one area from its page.
+You can also choose each item yourself. In the advanced mode, you can reset one item, one group or one area from its page.
 
 - **Limits stay.** The app never removes rules that block an assistant.
 - **Your comments stay.** The app removes only the selected entries from `config.toml`, JSON and rules files.
@@ -49,7 +49,7 @@ You can also choose each item yourself. You can reset one item, one group or one
 
 ## Remove only the terminal versions
 
-The Claude app has its own copy of Claude Code, and the ChatGPT app has its own copy of Codex. They do not need the `claude` and `codex` commands in your terminal. On the **Programs** page, "Remove the terminal versions…" removes these commands. The desktop apps, your settings and your conversations stay.
+The Claude app has its own copy of Claude Code, and the ChatGPT app has its own copy of Codex. They do not need the `claude` and `codex` commands in your terminal. On the **Programs** page of the advanced mode, "Remove the terminal versions…" removes these commands. The desktop apps, your settings and your conversations stay.
 
 | Installed with | What the app does |
 | --- | --- |

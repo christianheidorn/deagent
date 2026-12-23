@@ -2,7 +2,7 @@
 
 import { h, icon, items, plural, tile } from "./dom.js";
 import { radar } from "./map.js";
-import { APPS, AREAS, canPreset, coders, mainApps, nameOf, say, sharedNote } from "./words.js";
+import { APPS, AREAS, canPreset, coders, isYours, mainApps, nameOf, say, sharedNote } from "./words.js";
 
 const things = (n, removal) => (removal ? plural(n, "program") : items(n));
 
@@ -33,10 +33,10 @@ function otherCopies(report, apps) {
 }
 
 /** Starts a reset and shows its result. */
-export async function perform(ids, { sheet, report, run, finish, showBackups, showManual, only }) {
+export async function perform(ids, { sheet, report, run, finish, showBackups, showManual, only, advanced }) {
   const chosen = report.findings.filter((f) => ids.includes(f.id));
   const removal = chosen.every((f) => f.area === "programs");
-  const manual = report.findings.filter((f) => f.kind === "grant" && f.reset.mode === "manual").length;
+  const manual = report.findings.filter((f) => (advanced ? f.kind === "grant" && f.reset.mode === "manual" : isYours(f) && !ids.includes(f.id))).length;
   sheet.replaceChildren(h("div.sheet-work", null, radar(), h("h2", { tabindex: -1 }, removal ? "Removing the programs" : "Resetting the access"), h("p.quiet", null, "Do not close the app.")));
   sheet.oncancel = (e) => e.preventDefault();
   if (!sheet.open) sheet.showModal();
@@ -77,7 +77,7 @@ export async function perform(ids, { sheet, report, run, finish, showBackups, sh
       good > 0 && !removal && h("p", null, "Start the open programs again, so that they use the new settings."),
       left && h("p", null, left),
       good > 0 && removal && h("p", null, "The programs are now in a backup, which uses the same disk space. Delete the backup when you do not need it."),
-      manual > 0 && !only && h("p", null, `${plural(manual, "item is", "items are")} left that only you can change. The app shows the steps.`),
+      manual > 0 && !only && h("p", null, `${advanced ? `${plural(manual, "item is", "items are")} left that only you can change` : plural(manual, "risky permission needs you", "risky permissions need you")}. The app shows the steps.`),
     ],
     good > 0,
     !only && manual > 0,
@@ -100,14 +100,21 @@ export function openReset(options) {
     const ids = all.filter(fits).map((f) => f.id);
     return { name, title, text, ids, input: h("input", { type: "radio", name: "preset", onchange: () => choose(ids) }) };
   }).filter((p, i, list) => p.ids.length > 0 && p.ids.length !== list[i + 1]?.ids.length);
-  const selected = new Set(only ?? (presets.find((p) => p.name === "lock") ?? presets[0]).ids);
+  // The first choice is the smallest one: only the risky items. After a clean slate, no size is
+  // left, but the user can still select single items.
+  const first = presets.find((p) => p.name === "limits") ?? presets[0];
+  const selected = new Set(only ?? first?.ids);
+  const simple = !options.advanced && !removal;
 
   const boxes = new Map();
   const areaBoxes = new Map();
   const footer = h("p.sheet-sum");
   const sharedLine = h("p.quiet");
   const own = h("span.quiet");
-  const confirm = h("button.danger", { type: "button", onclick: () => perform([...selected], options) });
+  const heading = h("h2", { tabindex: -1 });
+  const backup = h("span");
+  const shared = h("span");
+  const confirm = h("button.main", { type: "button", onclick: () => perform([...selected], options) });
 
   function choose(ids) {
     selected.clear();
@@ -126,10 +133,18 @@ export function openReset(options) {
     for (const p of presets) p.input.checked = p.ids.length === selected.size && p.ids.every((id) => selected.has(id));
     own.textContent = presets.some((p) => p.input.checked) ? "For full control" : `Your own choice: ${items(selected.size)}`;
     const lost = all.filter((f) => selected.has(f.id) && !f.reset.undo).length;
-    footer.textContent = lost ? `The backup cannot bring back ${items(lost)} (macOS permissions and Keychain items).` : "The app makes a backup first.";
+    const limits = !only && first?.name === "limits" && first.input.checked;
+    heading.textContent = selected.size ? `Reset ${limits ? plural(selected.size, "risky permission") : items(selected.size)}?` : "What do you want to reset?";
+    const both = report.only ? all.filter((f) => selected.has(f.id) && f.apps.length > 1).length : 0;
+    shared.textContent = both ? `${plural(both, "item also changes", "items also change")} for the other assistant.` : "";
+    shared.parentElement?.toggleAttribute("hidden", !both);
+    const gone = plural(lost, "macOS permission or key", "macOS permissions and keys");
+    const again = `The apps ask you for ${lost === 1 ? "it" : "them"} again.`;
+    backup.textContent = !lost ? "The app makes a backup first, so you can undo the reset." : lost === selected.size ? `The backup cannot bring back ${gone}. ${again}` : `The app makes a backup first, so you can undo the reset, except for ${gone}. ${again}`;
+    footer.textContent = simple ? "" : lost ? `The backup cannot bring back ${items(lost)} (macOS permissions and Keychain items).` : "The app makes a backup first.";
     sharedLine.textContent = sharedNote(all.filter((f) => selected.has(f.id)));
     sharedLine.hidden = !sharedLine.textContent;
-    confirm.textContent = `${removal ? "Remove" : "Reset"} ${things(selected.size, removal)}`;
+    confirm.textContent = `${removal ? "Remove" : "Reset"} ${selected.size ? things(selected.size, removal) : ""}`.trim();
     confirm.disabled = selected.size === 0;
   }
 
@@ -189,6 +204,38 @@ export function openReset(options) {
   const lists = all.length === 1 ? h("p.card.one", null, itemText(all[0])) : [...Object.keys(AREAS), "programs"].map(areaList);
   const warning = openNow(running, apps, removal);
   sheet.oncancel = null;
+  const choices = [
+    !only &&
+      presets.length > 0 &&
+      h(
+        "fieldset.answers",
+        null,
+        h("legend.hidden", null, "How much do you want to reset?"),
+        presets.map((p) => h("label.choice", null, p.input, h("span", null, h("strong", null, p.title), h("span.choice-count", null, items(p.ids.length)), h("span.choice-text", null, p.text)), tile(p.name))),
+      ),
+    only ? lists : h("details.own-choice", { open: !presets.length }, h("summary", null, h("strong", null, "Choose the items yourself"), own, icon("chevron")), lists, h("p.quiet", null, "The app does not select settings that a project shares, or hooks that can block an action. Limits always stay.")),
+    sharedLine,
+  ];
+  if (simple) {
+    // The items of one area have their own sentence about the effect.
+    const one = only && all.every((f) => f.area === all[0].area) && all[0].area;
+    sheet.replaceChildren(
+      h("header.with-tile", null, tile("undo"), h("div", null, heading, h("p.quiet", null, one ? AREAS[one].after : say("{ai} loses this access and must ask you again.")))),
+      h(
+        "div.sheet-body",
+        null,
+        warning && h("p.warning", null, warning),
+        h("ul.facts", null, h("li", null, icon("check"), backup), h("li", null, icon("connections"), shared)),
+        h("details.wider", { open: !only && !presets.length }, h("summary.quiet-button", null, only ? (all.length === 1 ? "See the item" : "See the items") : "Reset more, or choose yourself", icon("chevron")), h("div", null, choices)),
+      ),
+      h("footer", null, footer, h("button.plain", { type: "button", onclick: () => sheet.close() }, "Cancel"), confirm),
+    );
+    update();
+    sheet.showModal();
+    // Not on the button: a second Enter must not start the reset.
+    heading.focus();
+    return;
+  }
   sheet.replaceChildren(
     h(
       "header",
@@ -202,15 +249,7 @@ export function openReset(options) {
       null,
       warning && h("p.warning", null, warning),
       left && h("p", null, left),
-      !only &&
-        h(
-          "fieldset.answers",
-          null,
-          h("legend.hidden", null, "How much do you want to reset?"),
-          presets.map((p) => h("label.choice", null, p.input, h("span", null, h("strong", null, p.title), h("span.choice-count", null, items(p.ids.length)), h("span.choice-text", null, p.text)), tile(p.name))),
-        ),
-      only ? lists : h("details.own-choice", null, h("summary", null, h("strong", null, "Choose the items yourself"), own, icon("chevron")), lists, h("p.quiet", null, "The app does not select settings that a project shares, or hooks that can block an action. Limits always stay.")),
-      sharedLine,
+      choices,
     ),
     h("footer", null, footer, h("button.plain", { type: "button", onclick: () => sheet.close() }, "Cancel"), confirm),
   );

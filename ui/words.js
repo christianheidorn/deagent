@@ -193,3 +193,21 @@ export function nameOf(f) {
 export const canPreset = (f) => f.reset.mode === "auto" && f.reset.preset !== "pick";
 
 export const rank = (list, value) => list.indexOf(value);
+
+/** The simple mode shows six lines in place of the nine areas. */
+export const LINES = [
+  { id: "mac", icon: "mac", name: "See and control this Mac", areas: ["mac"] },
+  { id: "folders", icon: "folders", name: "Use your files", areas: ["folders"] },
+  { id: "commands", icon: "commands", name: "Run commands", areas: ["commands", "automation"] },
+  { id: "online", icon: "browsers", name: "Use your browser and online services", areas: ["browsers", "connections", "extensions"] },
+  { id: "sign_ins", icon: "sign_ins", name: "Use your sign-ins and keys", areas: ["sign_ins"] },
+  { id: "history", icon: "history", name: "Remember your work", areas: ["history"] },
+];
+
+/**
+ * All items with a high risk are in one of two groups. The app can reset the first
+ * group. The second group needs the user: only the user can change these items, or
+ * the app does not select them, for example the settings of a team.
+ */
+export const isRisky = (f) => f.kind === "grant" && f.risk === "high" && canPreset(f);
+export const isYours = (f) => f.kind === "grant" && f.risk === "high" && !canPreset(f);
