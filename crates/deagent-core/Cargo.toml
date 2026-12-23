@@ -1,5 +1,5 @@
 [package]
-name = "cleaner-core"
+name = "deagent-core"
 description = "Finds and resets the access that AI assistants have on a Mac"
 version.workspace = true
 edition.workspace = true

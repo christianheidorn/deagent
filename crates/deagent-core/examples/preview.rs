@@ -2,12 +2,12 @@
 //! tests. It uses the same scan and reset code as the app, but it never reads
 //! or changes the real Mac.
 //!
-//! cargo run -p cleaner-core --example preview
+//! cargo run -p deagent-core --example preview
 
 #[path = "../tests/support/mod.rs"]
 mod support;
 
-use cleaner_core::Session;
+use deagent_core::Session;
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -132,7 +132,7 @@ fn call(session: &Session, command: &str, args: &Value) -> Result<Value, String>
         "backups_size" => Ok(json!(session.backups_size())),
         "show_backups" => done(session.show_backups()),
         "open_page" => done(session.open_page(args["page"].as_str().unwrap_or(""))),
-        "about" => to(serde_json::to_value(cleaner_core::about::ABOUT)),
+        "about" => to(serde_json::to_value(deagent_core::about::ABOUT)),
         "open_full_disk_access" => done(session.open_full_disk_access()),
         _ => Err("Unknown command".into()),
     }

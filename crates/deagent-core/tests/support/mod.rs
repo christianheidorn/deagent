@@ -2,7 +2,7 @@
 //! browser preview use it. It never touches the real Mac.
 #![allow(dead_code)]
 
-use cleaner_core::env::{Env, Output, Runner};
+use deagent_core::env::{Env, Output, Runner};
 use rusqlite::{params, Connection};
 use serde_json::{json, Value};
 use std::fs;

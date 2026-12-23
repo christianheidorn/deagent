@@ -5,7 +5,7 @@ DeAgent has three parts. Each part knows only the part below it.
 ```mermaid
 flowchart TD
   ui["ui/<br/>HTML, CSS, JavaScript"] -- "commands with IDs" --> window["src-tauri/<br/>the window"]
-  window --> session["cleaner-core: Session"]
+  window --> session["deagent-core: Session"]
   session --> scan["scan/<br/>one file for each place"]
   session --> reset["reset"]
   reset --> backup["backup"]
@@ -16,16 +16,16 @@ flowchart TD
 
 | Folder | Content |
 | --- | --- |
-| `crates/cleaner-core` | The engine: the scan, the reset, the backups and the settings of the app |
-| `crates/cleaner-core/tests/support` | The fake Mac for the tests and the preview |
-| `crates/cleaner-core/examples/preview.rs` | Shows the interface in a browser with the fake Mac |
+| `crates/deagent-core` | The engine: the scan, the reset, the backups and the settings of the app |
+| `crates/deagent-core/tests/support` | The fake Mac for the tests and the preview |
+| `crates/deagent-core/examples/preview.rs` | Shows the interface in a browser with the fake Mac |
 | `src-tauri` | The window, the menu and the list of permitted commands |
 | `ui` | The interface. No build step and no libraries |
 | `docs` | The documents and the pictures |
 
 ## Scan
 
-`Session::scan` starts all scanners in [`scan/`](../crates/cleaner-core/src/scan). They run at the same time. Each one adds findings, and gaps for places that it could not read.
+`Session::scan` starts all scanners in [`scan/`](../crates/deagent-core/src/scan). They run at the same time. Each one adds findings, and gaps for places that it could not read.
 
 A finding has an area, a title, one sentence, the types of access, a reach (small part, one project, large part, whole Mac), a risk (low, medium, high), its source, and one of three ways to reset it:
 

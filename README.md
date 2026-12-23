@@ -116,11 +116,11 @@ The [security policy](SECURITY.md) has the promises of the app and the place in 
 ## Development
 
 ```bash
-cargo test -p cleaner-core
+cargo test -p deagent-core
 ```
 
 ```bash
-cargo run -p cleaner-core --example preview
+cargo run -p deagent-core --example preview
 ```
 
 The second command shows the real interface at <http://127.0.0.1:4173> with a fake Mac. The tests and the preview never read your real settings.

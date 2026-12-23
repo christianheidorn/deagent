@@ -25,8 +25,8 @@ A report about one of these points is always welcome.
 | Promise | How the code does it |
 | --- | --- |
 | No network | The app has no code for network requests. The window cannot load content from the network, because of its [content security policy](src-tauri/tauri.conf.json) |
-| No values of keys | The scan gives only the names of keys to the window. A [test](crates/cleaner-core/tests/scan_and_reset.rs) looks for the values in the full report |
-| The window cannot select files | The window sends only the ID of an item. The [engine](crates/cleaner-core/src/session.rs) gets the path from its own last scan |
+| No values of keys | The scan gives only the names of keys to the window. A [test](crates/deagent-core/tests/scan_and_reset.rs) looks for the values in the full report |
+| The window cannot select files | The window sends only the ID of an item. The [engine](crates/deagent-core/src/session.rs) gets the path from its own last scan |
 | Text from files is never code | All text from the scan goes into the page [as text](ui/dom.js), never as HTML |
 | A backup before each change | If the app cannot make the backup, it changes nothing |
 | Private backups | Only your user account can open the backup folder |

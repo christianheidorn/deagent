@@ -1,10 +1,10 @@
-//! The window of the app. All work is in the `cleaner-core` library.
+//! The window of the app. All work is in the `deagent-core` library.
 
-use cleaner_core::about::{About, ABOUT};
-use cleaner_core::env::{Env, NoRunner};
-use cleaner_core::model::Report;
-use cleaner_core::settings::{Appearance, Settings};
-use cleaner_core::{BackupInfo, Outcome, Running, Session, StepResult};
+use deagent_core::about::{About, ABOUT};
+use deagent_core::env::{Env, NoRunner};
+use deagent_core::model::Report;
+use deagent_core::settings::{Appearance, Settings};
+use deagent_core::{BackupInfo, Outcome, Running, Session, StepResult};
 use std::path::Path;
 use std::sync::Arc;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};

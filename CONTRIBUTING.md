@@ -18,7 +18,7 @@ You need macOS 12 or newer, the Xcode command line tools, [Rust](https://rustup.
 ```bash
 git clone https://github.com/christianheidorn/deagent.git
 cd deagent
-cargo test -p cleaner-core
+cargo test -p deagent-core
 ```
 
 ## Work with the fake Mac
@@ -26,7 +26,7 @@ cargo test -p cleaner-core
 You do not need real access data for your work, and you should not use it. The tests and the preview use a fake Mac in a temporary folder.
 
 ```bash
-cargo run -p cleaner-core --example preview
+cargo run -p deagent-core --example preview
 ```
 
 Then open <http://127.0.0.1:4173>. This is the real interface with the real scan and reset code. Options after `--` show other cases: `--no-full-disk-access`, `--app-open`, `--only-claude`, `--only-chatgpt`.
@@ -52,10 +52,10 @@ All texts use simple English, near to ASD-STE100: short sentences, active verbs,
 ```bash
 cargo fmt --all
 cargo clippy --workspace --all-targets -- -D warnings
-cargo test -p cleaner-core
+cargo test -p deagent-core
 ```
 
-- Add a test for new behavior. A new place in the scan needs an example in the [fake Mac](crates/cleaner-core/tests/support/mod.rs).
+- Add a test for new behavior. A new place in the scan needs an example in the [fake Mac](crates/deagent-core/tests/support/mod.rs).
 - For a change in the interface, add a picture in light and in dark appearance.
 - Add one line to the [changelog](CHANGELOG.md).
 

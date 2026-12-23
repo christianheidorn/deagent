@@ -1,8 +1,8 @@
 mod support;
 
-use cleaner_core::model::{Action, App, Area, Finding, Kind, Preset, Report, Reset, Risk};
-use cleaner_core::settings::Settings;
-use cleaner_core::{Running, Session};
+use deagent_core::model::{Action, App, Area, Finding, Kind, Preset, Report, Reset, Risk};
+use deagent_core::settings::Settings;
+use deagent_core::{Running, Session};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
